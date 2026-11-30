@@ -4,10 +4,11 @@ export const buildSearchQuery = (name) => {
   if (!name || name.trim() === "") return {};
 
   const safeName = sanitizeInput(name);
+  const escapedName = safeName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
   return {
     name: {
-      $regex: safeName.trim(),
+      $regex: escapedName.trim(),
       $options: "i",
     },
   };

@@ -13,10 +13,17 @@ export const buildFilter = (query = {}, includeOutOfStock = false) => {
     filter.category = category.trim();
   }
 
-  if (minPrice || maxPrice) {
+  if (
+    (minPrice !== undefined && minPrice !== null && minPrice !== "") ||
+    (maxPrice !== undefined && maxPrice !== null && maxPrice !== "")
+  ) {
     filter.price = {};
-    if (minPrice) filter.price.$gte = parseFloat(minPrice);
-    if (maxPrice) filter.price.$lte = parseFloat(maxPrice);
+    if (minPrice !== undefined && minPrice !== null && minPrice !== "") {
+      filter.price.$gte = parseFloat(minPrice);
+    }
+    if (maxPrice !== undefined && maxPrice !== null && maxPrice !== "") {
+      filter.price.$lte = parseFloat(maxPrice);
+    }
   }
 
   // Storefront listings hide sold-out items by default. Admin views pass

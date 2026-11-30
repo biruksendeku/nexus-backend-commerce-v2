@@ -33,7 +33,7 @@ const updateProfileSchema = z.object({
 
 const changePasswordSchema = z
   .object({
-    currentPassword: z.string().trim().min(1, "Current password is required"),
+    currentPassword: z.string().min(1, "Current password is required"),
     newPassword: passwordSchema,
     confirmNewPassword: z.string().trim().min(1, "Confirm password is required"),
   })

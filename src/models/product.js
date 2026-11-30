@@ -9,10 +9,12 @@ const productSchema = new mongoose.Schema(
     price: {
       type: Number,
       required: [true, "Product-Price is required"],
+      min: [0, "Product price cannot be negative"],
     },
     quantity: {
       type: Number,
       required: [true, "Product-Quantity is required"],
+      min: [0, "Product quantity cannot be negative"],
     },
     purchaseCount: {
       type: Number,

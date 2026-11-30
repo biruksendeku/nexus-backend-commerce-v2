@@ -21,7 +21,6 @@ export const emailSchema = z
 
 export const passwordSchema = z
   .string()
-  .trim()
   .min(1, "Password is required")
   .min(8, "Password must be between 8-50 characters")
   .max(50, "Password must be between 8-50 characters")

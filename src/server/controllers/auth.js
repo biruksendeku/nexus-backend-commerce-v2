@@ -46,7 +46,7 @@ const registerSchema = z
 
 const loginSchema = z.object({
   email: emailSchema,
-  password: z.string().trim().min(1, "Missing credentials"),
+  password: z.string().min(1, "Missing credentials"),
 });
 
 export async function register(request) {
