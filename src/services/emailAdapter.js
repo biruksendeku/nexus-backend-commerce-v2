@@ -1,11 +1,9 @@
-// Thin adapter that sends an email payload through the SendGrid client.
-const sgMail = require("../config/email/sendgrid");
+import sgMail from "../config/email/sendgrid.js";
 
 const { NOREPLY_EMAIL } = process.env;
 
 /**
  * Delivers a single email using the configured transactional sender.
- * @param {{ to: string, subject: string, body: string }} payload
  */
 const emailAdapter = async (payload) => {
   return sgMail.send({
@@ -16,4 +14,4 @@ const emailAdapter = async (payload) => {
   });
 };
 
-module.exports = emailAdapter;
+export default emailAdapter;

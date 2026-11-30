@@ -1,51 +1,43 @@
+import DeviceDetector from "device-detector-js";
+import { getClientIp } from "../lib/http.js";
 
-
-// import packages
-const DeviceDetector = require('device-detector-js');
 const deviceDetector = new DeviceDetector();
 
-
-const extractDeviceInfo = (req) => {
-  // IP address (handle proxies)
-  const ip = req.headers['x-forwarded-for'] ||
-             req.connection.remoteAddress ||
-             req.socket.remoteAddress;
-
-  // Parsed user-agent already available from middleware
-  const ua = req.useragent;
-
-  // device-detector-js for device type, brand, etc.
-  const device = deviceDetector.parse(req.headers['user-agent']);
+/**
+ * Extract device, browser and IP information from a Fetch API Request.
+ */
+const extractDeviceInfo = (request) => {
+  const ip = getClientIp(request);
+  const userAgent = request.headers.get("user-agent") || "";
+  const device = deviceDetector.parse(userAgent);
 
   return {
-    ip: ip.split(',')[0].trim(),
+    ip,
     browser: {
-      name: ua.browser,          // e.g. "Chrome"
-      version: ua.version,       // e.g. "123.0.1.2"
-      major: ua.version          // you can extract major if needed
+      name: device.client?.name || "Unknown",
+      version: device.client?.version || "",
+      major: (device.client?.version || "").split(".")[0],
     },
     os: {
-      name: ua.os,               // e.g. "macOS"
-      version: ua.osVersion,     // e.g. "14.3"
-      platform: ua.platform      // e.g. "MacIntel"
+      name: device.os?.name || "Unknown",
+      version: device.os?.version || "",
+      platform: device.os?.platform || "",
     },
     device: {
-      type: device.device?.type || 'desktop',
+      type: device.device?.type || "desktop",
       brand: device.device?.brand,
       model: device.device?.model,
-      isMobile: device.device?.type === 'mobile',
-      isTablet: device.device?.type === 'tablet',
-      isBot: device.bot || false
+      isMobile: device.device?.type === "mobile",
+      isTablet: device.device?.type === "tablet",
+      isBot: Boolean(device.bot),
     },
     location: {
       city: null,
       country: null,
-      timezone: null
+      timezone: null,
     },
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   };
 };
 
-
-// export the function
-module.exports = extractDeviceInfo;
+export default extractDeviceInfo;

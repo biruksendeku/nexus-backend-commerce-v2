@@ -1,43 +1,42 @@
-
-
-// import package
-const axios = require('axios'); // for api call
-
-
-// to get location info from ip address of the 
-// reset requesting client
+/**
+ * Resolve an approximate location from an IP address using ipapi.co.
+ * Failures are non-critical: callers get "Unknown" values instead of an
+ * exception so password/account flows keep working.
+ */
 const getLocationFromIP = async (ip) => {
-    try {
-        // skip localhost IPs
-        if (ip === '::1' || ip === '127.0.0.1') {
-            return {
-                city: 'Local',
-                country: 'Local',
-                timezone: 'Local'
-            };
-        }
-        
-        // using free ipapi.co service
-        const response = await axios.get(`https://ipapi.co/${ip}/json/`);
-        
-        return {
-            city: response.data.city,
-            country: response.data.country_name,
-            timezone: response.data.timezone,
-            latitude: response.data.latitude,
-            longitude: response.data.longitude
-        };
-    } catch (error) {
-        console.error('Geolocation error:', error);
-        return {
-        	// the best way would be to label them as "Unknown"
-            city: 'Unknown',
-            country: 'Unknown',
-            timezone: 'Unknown'
-        };
+  try {
+    if (!ip || ip === "::1" || ip === "127.0.0.1" || ip === "::ffff:127.0.0.1") {
+      return {
+        city: "Local",
+        country: "Local",
+        timezone: "Local",
+      };
     }
+
+    const response = await fetch(`https://ipapi.co/${ip}/json/`, {
+      signal: AbortSignal.timeout(4000),
+    });
+
+    if (!response.ok) throw new Error(`ipapi responded with ${response.status}`);
+
+    const data = await response.json();
+
+    return {
+      city: data.city,
+      country: data.country_name,
+      timezone: data.timezone,
+      latitude: data.latitude,
+      longitude: data.longitude,
+    };
+  } catch (error) {
+    console.error("Geolocation error:", error.message);
+
+    return {
+      city: "Unknown",
+      country: "Unknown",
+      timezone: "Unknown",
+    };
+  }
 };
 
-
-// export the config
-module.exports = getLocationFromIP;
+export default getLocationFromIP;

@@ -1,7 +1,5 @@
-// import packages
-const emailAdapter = require("./emailAdapter");
-
-const {
+import emailAdapter from "./emailAdapter.js";
+import {
   verificationEmailTemplate,
   resetSuccessTemplate,
   resetApprovalTemplate,
@@ -11,26 +9,21 @@ const {
   orderConfirmationTemplate,
   paymentFailedTemplate,
   refundTemplate,
-} = require("../utils/email");
+} from "../utils/email/index.js";
 
-/*
-// * to send the 1day limited verification-URL to 
-	* the new registered user
-*/
-async function sendVerificationEmail(email, token, userName) {
-  const verificationUrl = `${process.env.BASE_URL}/api/verify/email/${token}`;
+const appUrl = () => process.env.BASE_URL || "http://localhost:8000";
+
+export async function sendVerificationEmail(email, token, userName) {
+  const verificationUrl = `${appUrl()}/api/verify/email/${token}`;
 
   await emailAdapter({
     to: email.toLowerCase(),
     subject: "Verify Your Email",
-    body: verificationEmailTemplate(verificationUrl),
+    body: verificationEmailTemplate(verificationUrl, userName),
   });
 }
 
-/*
-// * email when user resets password successfully
-*/
-async function resetSuccessEmail(email, userName) {
+export async function resetSuccessEmail(email, userName) {
   await emailAdapter({
     to: email.toLowerCase(),
     subject: "Password Reset Success",
@@ -38,12 +31,8 @@ async function resetSuccessEmail(email, userName) {
   });
 }
 
-/*
-// * email containing 1day limited URL 
-	* to approve reset password
-*/
-async function resetApprovalEmail(email, token, deviceInfo, userName) {
-  const resetLink = `${process.env.BASE_URL}/password/reset/${token}`;
+export async function resetApprovalEmail(email, token, deviceInfo, userName) {
+  const resetLink = `${appUrl()}/password/reset/${token}`;
 
   await emailAdapter({
     to: email.toLowerCase(),
@@ -52,11 +41,7 @@ async function resetApprovalEmail(email, token, deviceInfo, userName) {
   });
 }
 
-/*
-// * email when password is first added/created
-*/
-
-async function passwordAddedEmail(email, name) {
+export async function passwordAddedEmail(email, name) {
   await emailAdapter({
     to: email.toLowerCase(),
     subject: "Password Added Successfully",
@@ -64,11 +49,7 @@ async function passwordAddedEmail(email, name) {
   });
 }
 
-/*
-// * email when account is deleted
-*/
-
-async function accountDeletedEmail(email, name) {
+export async function accountDeletedEmail(email, name) {
   await emailAdapter({
     to: email.toLowerCase(),
     subject: "Account Deleted",
@@ -76,11 +57,7 @@ async function accountDeletedEmail(email, name) {
   });
 }
 
-/*
-// * email when password is changed
-*/
-
-async function passwordChangedEmail(email, userName, deviceInfo) {
+export async function passwordChangedEmail(email, userName, deviceInfo) {
   await emailAdapter({
     to: email.toLowerCase(),
     subject: "Password Changed Successfully",
@@ -88,10 +65,7 @@ async function passwordChangedEmail(email, userName, deviceInfo) {
   });
 }
 
-/*
- * send order confirmation email
- */
-async function sendOrderConfirmation(order) {
+export async function sendOrderConfirmation(order) {
   await emailAdapter({
     to: order.user.email.toLowerCase(),
     subject: `Order Confirmed - #${order._id.toString().slice(-8).toUpperCase()}`,
@@ -99,10 +73,7 @@ async function sendOrderConfirmation(order) {
   });
 }
 
-/*
- * send payment failed email
- */
-async function sendPaymentFailed(order) {
+export async function sendPaymentFailed(order) {
   await emailAdapter({
     to: order.user.email.toLowerCase(),
     subject: `Payment Failed - Order #${order._id.toString().slice(-8).toUpperCase()}`,
@@ -110,10 +81,7 @@ async function sendPaymentFailed(order) {
   });
 }
 
-/*
- * send refund confirmation email
- */
-async function sendRefundEmail(order) {
+export async function sendRefundEmail(order) {
   await emailAdapter({
     to: order.user.email.toLowerCase(),
     subject: `Refund Processed - Order #${order._id.toString().slice(-8).toUpperCase()}`,
@@ -121,7 +89,6 @@ async function sendRefundEmail(order) {
   });
 }
 
-// wrap in one object
 const emailServices = {
   sendVerificationEmail,
   resetApprovalEmail,
@@ -134,5 +101,4 @@ const emailServices = {
   sendRefundEmail,
 };
 
-// export the object
-module.exports = emailServices;
+export default emailServices;

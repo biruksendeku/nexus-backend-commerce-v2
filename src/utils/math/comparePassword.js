@@ -1,14 +1,8 @@
+import bcrypt from "bcryptjs";
 
-
-// import packages
-const bcrypt = require('bcryptjs');
-
-// hash and raw comparison function
-// returns true on success
-const comparePassword = async (raw, saved) => {
-	return await bcrypt.compare(raw, saved);
+export const comparePassword = async (raw, saved) => {
+  if (!raw || !saved) return false;
+  return bcrypt.compare(raw, saved);
 };
 
-
-// export it
-module.exports = comparePassword;
+export default comparePassword;

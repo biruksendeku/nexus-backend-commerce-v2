@@ -1,7 +1,5 @@
-// import packages
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
-// create item schema
 const orderItemSchema = new mongoose.Schema({
   product: {
     type: mongoose.Schema.Types.ObjectId,
@@ -27,7 +25,6 @@ const orderItemSchema = new mongoose.Schema({
   },
 });
 
-// create order schema
 const orderSchema = new mongoose.Schema(
   {
     user: {
@@ -37,14 +34,12 @@ const orderSchema = new mongoose.Schema(
     },
     items: [orderItemSchema],
 
-    // payment information
     stripeSessionId: {
       type: String,
       required: [true, "Stripe session ID is required"],
     },
     paymentIntentId: String,
 
-    // order status
     orderStatus: {
       type: String,
       enum: [
@@ -63,7 +58,6 @@ const orderSchema = new mongoose.Schema(
       default: "pending",
     },
 
-    // shipping information
     shippingAddress: {
       street: String,
       city: String,
@@ -72,7 +66,6 @@ const orderSchema = new mongoose.Schema(
       country: { type: String, default: process.env.DEFAULT_COUNTRY },
     },
 
-    // price breakdown
     subtotal: {
       type: Number,
       required: [true, "Subtotal is required"],
@@ -90,31 +83,27 @@ const orderSchema = new mongoose.Schema(
       required: [true, "Total is required"],
     },
 
-    // timestamps for order lifecycle
     paidAt: Date,
     shippedAt: Date,
     deliveredAt: Date,
     cancelledAt: Date,
     cancelReason: String,
+    lastError: String,
 
-    // customer notes
     notes: String,
   },
   { timestamps: true },
 );
 
-// indexes for better query performance
 orderSchema.index({ user: 1, createdAt: -1 });
 orderSchema.index({ orderStatus: 1 });
 orderSchema.index({ paymentStatus: 1 });
 orderSchema.index({ stripeSessionId: 1 }, { unique: true });
 
-// virtual for order age
 orderSchema.virtual("orderAge").get(function () {
   return Math.floor((Date.now() - this.createdAt) / (1000 * 60 * 60 * 24));
 });
 
-// method to update payment status
 orderSchema.methods.markAsPaid = async function (paymentIntentId) {
   this.paymentStatus = "paid";
   this.paymentIntentId = paymentIntentId;
@@ -123,5 +112,6 @@ orderSchema.methods.markAsPaid = async function (paymentIntentId) {
   return this.save();
 };
 
-// export the model
-module.exports = mongoose.model("Order", orderSchema);
+const Order = mongoose.models.Order || mongoose.model("Order", orderSchema);
+
+export default Order;

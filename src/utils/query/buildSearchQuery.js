@@ -1,20 +1,16 @@
+import sanitizeInput from "../string/sanitize.js";
 
+export const buildSearchQuery = (name) => {
+  if (!name || name.trim() === "") return {};
 
-// import packages
-const sanitizeInput = require('../string/sanitize');
+  const safeName = sanitizeInput(name);
 
-// to build search history for products in mongoose
-const buildSearchQuery = (name) => {
-	if(!name || name.trim() === '') return {};
-	name = sanitizeInput(name);
-	return {
-		name: {
-			$regex: name.trim(),
-			$options: 'i'
-		}
-	}
+  return {
+    name: {
+      $regex: safeName.trim(),
+      $options: "i",
+    },
+  };
 };
 
-
-// export the function
-module.exports = buildSearchQuery;
+export default buildSearchQuery;

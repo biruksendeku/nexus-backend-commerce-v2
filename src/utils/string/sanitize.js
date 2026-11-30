@@ -1,17 +1,16 @@
-
-
-// Define your custom sanitizer function
+/**
+ * Removes HTML tags, inline event handlers and javascript: URLs, then
+ * normalises whitespace. Used by the Zod validation layer.
+ */
 const sanitizeInput = (value) => {
-  // To Remove HTML tags
-  let sanitized = value.replace(/<[^>]*>/g, '');
-  // Remove potential script injections
-  sanitized = sanitized.replace(/javascript:/gi, '');
-  sanitized = sanitized.replace(/on\w+=/gi, '');
-  // Trim extra spaces
-  sanitized = sanitized.replace(/\s+/g, ' ').trim();
+  if (typeof value !== "string") return value;
+
+  let sanitized = value.replace(/<[^>]*>/g, "");
+  sanitized = sanitized.replace(/javascript:/gi, "");
+  sanitized = sanitized.replace(/on\w+=/gi, "");
+  sanitized = sanitized.replace(/\s+/g, " ").trim();
+
   return sanitized;
 };
 
-
-// export the function
-module.exports = sanitizeInput;
+export default sanitizeInput;

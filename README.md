@@ -1,348 +1,319 @@
-markdown
+# Nexus Commerce
 
-# Nexus - Production‑ready e‑commerce backend — advanced dashboard and analytics, authentication, orders, payments, email, and more
+A full-stack e-commerce application built with **Next.js 16 App Router**, **React 19**, and **MongoDB**. It includes a customer storefront, verified-account authentication, a session-backed cart, Stripe checkout, Cloudinary product images, transactional email, an admin dashboard, and an OpenAPI reference.
 
-## Testing is available at this website:
-
-https://
-
-A battle‑tested, modular Node.js + Express.js + MongoDB backend for e‑commerce applications.  
-Built for teams who need to ship fast without sacrificing scalability or security.
+The project started as an Express API and has been migrated to Next.js route handlers. Existing API URLs are kept alive through rewrites, so older clients can continue to call the same paths while the app itself runs as a single Next.js deployment.
 
 ---
 
-## Help available at this email:
+## Features
 
-    - devyaycodes@gmail.com
+### Storefront
+- Product catalog with search, category filters, sorting, and pagination
+- Product detail modal with image gallery and quantity controls
+- Session-backed cart that follows the customer across devices
+- Wishlist support
+- Account area with profile, security settings, and order history
+- Responsive UI with accessible forms, focus states, and reduced-motion support
 
-### ⚠️⚠️⚠️ Important Notice Before You Proceed ⚠️⚠️⚠️
+### Authentication & security
+- Email/password registration and login
+- Google OAuth sign-in
+- Email verification and password reset flows
+- Server-side sessions stored in MongoDB with an HTTP-only `nexus.sid` cookie
+- Role-based access control (`user` / `admin`)
+- bcrypt password hashing
+- Zod request validation
+- In-memory rate limiting for API and authentication routes
+- Centralized error handling with critical errors written to MongoDB
 
-- Rename the ".env.example" into ".env" and put real environment variables
-  before you proceed, otherwise the app WILL CRASH.
-  The guide to get those variables is here in README.md file.
-  The commonly used variables have been set, you can also reset them.
+### Commerce operations
+- Stripe Checkout session creation
+- Stripe webhook handling for completed payments, failures, and refunds
+- Order lifecycle and payment status tracking
+- Cloudinary uploads for product images
+- Admin dashboard with revenue, order, product, customer, and error-log views
+- Product create/edit/delete, order status updates, user role management, and error-log cleanup
 
-## 🚀 Features
-
-### 🔐 Authentication & Security
-
-- Email/password local authentication
-- OAuth (Google)
-- Email verification & password reset flows
-- Session management
-- Role‑based access control
-- Rate limiting and brute‑force protection
-
-### 🛍️ Product Management
-
-- Full CRUD operations
-- Advanced filtering, sorting, and search
-- Popular & top‑selling product endpoints
-- Image upload & management via Cloudinary
-
-### 🖼️ Image Handling
-
-- Upload up to 5 images per product
-- Delete individual images
-- Reorder images (drag‑and‑drop ready)
-- Set primary image
-
-### 📊 Dashboard & Analytics
-
-- Revenue overview and order statistics
-- Top‑selling products
-- Recent orders and customer summaries
-- Ready‑to‑consume endpoints for your admin panel
-
-### 💳 Payments
-
-- Stripe integration (checkout + webhooks)
-- Secure payment intent creation
-- Payment status tracking
-
-### 📦 Orders
-
-- Order creation and lifecycle management
-- Coupon code support
-- Revenue calculation utilities
-- Shipping address handling
-
-### 📧 Email Services
-
-- Transactional emails (verification, password reset, order confirmations, refunds, etc.)
-- Reusable, template‑based system with unified styling
-- Customizable company branding via environment variables
-
-### ⚙️ Developer Experience
-
-- Clean, modular architecture (controllers → services → utils)
-- Centralized error handling
-- Input validation middleware
-- Request timeout protection (15s per endpoint)
-- Environment‑based configuration
-- Logging and retry logic built‑in
+### Developer experience
+- Next.js App Router route handlers under `src/app/api`
+- Shared route wrapper for database connection, validation, rate limiting, and errors
+- Framework-agnostic controllers under `src/server/controllers`
+- Reusable services and utilities under `src/services` and `src/utils`
+- OpenAPI JSON at `/api/docs` and a browsable reference at `/docs`
+- Node test runner for utility tests
 
 ---
 
-## 📁 Project Structure
+## Tech stack
 
-online-shop/
-├── .env.example
-├── .gitignore
-├── README.md
-├── package.json
-├── package-lock.json
-├── server.js
-├── node_modules/
-└── src/
-├── app.js
-├── config/
-├── controllers/
-├── middlewares/
-├── models/
+| Layer | Technology |
+| --- | --- |
+| Framework | Next.js 16 (App Router) |
+| UI | React 19, plain CSS |
+| Language | JavaScript (ES modules) |
+| Database | MongoDB with Mongoose 9 |
+| Auth | Custom opaque-token sessions + Google OAuth |
+| Validation | Zod 4 |
+| Payments | Stripe |
+| Images | Cloudinary |
+| Email | SendGrid |
+| Tests | Node.js test runner |
+
+---
+
+## Project structure
+
+```text
+.
 ├── public/
-├── routes/
-├── services/
-└── utils/
+│   └── images/default-product-image.jpg
+├── src/
+│   ├── app/
+│   │   ├── api/                 # Next.js route handlers
+│   │   ├── account/             # Customer account UI
+│   │   ├── admin/               # Admin dashboard UI
+│   │   ├── cart/                # Cart UI
+│   │   ├── checkout/            # Stripe checkout UI
+│   │   ├── docs/                # OpenAPI reference UI
+│   │   ├── login/
+│   │   ├── register/
+│   │   ├── forgot-password/
+│   │   ├── password/reset/[token]/
+│   │   ├── payment/success/
+│   │   ├── payment/cancel/
+│   │   ├── globals.css
+│   │   ├── layout.js
+│   │   └── page.js
+│   ├── components/              # Shared client UI
+│   ├── config/                  # Stripe, Cloudinary, SendGrid config
+│   ├── lib/                     # API, auth, DB, validation, upload helpers
+│   ├── models/                  # Mongoose models
+│   ├── server/controllers/      # Request handlers
+│   ├── services/                # Email, device, geolocation services
+│   └── utils/                   # Query, email, math, and date helpers
+├── tests/
+├── .env.example
+├── jsconfig.json
+├── next.config.mjs
+└── package.json
+```
 
 ---
 
-## 🛠️ Installation
+## Getting started
 
-1. **Clone the repository**
-
-bash
-git clone <your-repo-url>
-cd online-shop
-
-1. Install dependencies
+### 1. Install dependencies
 
 ```bash
 npm install
 ```
 
-1. Set up environment variables
-
-Create a .env file in the root directory:
+If you do not want a lockfile in this workspace, use:
 
 ```bash
-touch .env
+npm install --no-package-lock
 ```
 
-Then paste the following template (replace placeholders with your real values):
+### 2. Configure environment variables
 
-```env
-NODE_ENV=development
-PORT=8000
+Copy `.env.example` to `.env` and fill in real credentials:
 
-# App Config
-BASE_URL=http://localhost:8000
-STATIC_DIR=./public/
-
-# Security
-SESSION_SECRET_KEY=keyboard_cat
-SALT=10
-
-# RATELIMIT TIMES - ALL IN MINUTES!
-API_RATE_LIMITER_TIME=15
-AUTH_RATE_LIMITER_TIME=15
-PUBLIC_RATE_LIMITER_TIME=1
-
-# Token Config
-TOKEN_EXPIRATION_DAY=1
-TOKEN_STRING_LENGTH=32
-
-# Retry Logic
-MAX_RETRIES=3
-RETRY_DELAY=1000
-
-# Product Config
-MAX_IMAGE_LIMIT=5
-RECENT_DAY_AGE=7
-POPULAR_PRODUCTS_SOLD=10
-TOP_SELLING_PRODUCTS=3
-
-# Tax
-TAX_PERCENT=15
-
-# Database
-MONGODB_URI=your_mongodb_connection_string
-
-# Stripe
-STRIPE_SECRET_KEY=your_stripe_secret_key
-STRIPE_WEBHOOK_SECRET=your_webhook_secret
-
-# Cloudinary
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-CLOUDINARY_FOLDER_NAME=my-folder
-
-# Email (SendGrid)
-SENDGRID_API_KEY=your_sendgrid_api_key
-NOREPLY_EMAIL=noreply@yourcompany.com
-
-# Company Info
-YOUR_COMPANY_ADDRESS=1 Corporate Drive, Suite 200, Anytown, ST 12345
+```bash
+cp .env.example .env
 ```
 
----
+On Windows PowerShell:
 
-🔑 How to Get Environment Variables
+```powershell
+Copy-Item .env.example .env
+```
 
-📦 MongoDB
+Next.js loads `.env` automatically. The scripts intentionally run on port **8000** so the default `BASE_URL` and Google callback URL work without extra changes.
 
-· Go to MongoDB Atlas
-· Create a cluster and click “Connect” → “Connect your application”
-· Copy the connection string into MONGODB_URI
-
-💳 Stripe
-
-· Create an account on Stripe
-· Go to Developers → API Keys
-· Copy the Secret Key → STRIPE_SECRET_KEY
-· For webhook:
-· Use the Stripe CLI or dashboard
-· Add an endpoint → copy the signing secret → STRIPE_WEBHOOK_SECRET
-
-☁️ Cloudinary
-
-· Sign up on Cloudinary
-· From the Dashboard copy:
-· Cloud Name → CLOUDINARY_CLOUD_NAME
-· API Key → CLOUDINARY_API_KEY
-· API Secret → CLOUDINARY_API_SECRET
-
-📧 SendGrid
-
-· Create a SendGrid API key with permission to send mail
-· Set it as SENDGRID_API_KEY
-· Verify the sender address in SendGrid and set it as NOREPLY_EMAIL
-
----
-
-▶️ Running the App
-
-Development (with hot reload)
+### 3. Run the development server
 
 ```bash
 npm run dev
 ```
 
-Production
+Open <http://localhost:8000>.
+
+### 4. Production build
 
 ```bash
+npm run build
 npm start
 ```
 
-Server starts at: http://localhost:8000
+`npm start` also serves on port 8000. If you change the port, update `BASE_URL`, `GOOGLE_CALLBACK_URL`, and the scripts in `package.json`.
 
----
+### 5. Run tests
 
-# 📡 API Highlights
-
-🖼️ Product Image Management
-
-Endpoint: PATCH /products/:id/images
-
-```json
-{
-  "deleteImages": ["public_id_1"],
-  "order": ["public_id_3", "public_id_1"],
-  "primaryImage": "public_id_3"
-}
-```
-
-💳 Create Payment
-
-Endpoint: POST /api/payment/create-payment
-
-```json
-{
-  "items": [
-    {
-      "productId": "507f1f77bcf86cd799439011",
-      "quantity": 2,
-      "variant": "Size: M, Color: Blue"
-    }
-  ],
-  "shippingAddress": {
-    "street": "123 Main Street",
-    "city": "New York",
-    "state": "NY",
-    "zipCode": "10001",
-    "country": "United States"
-  },
-  "couponCode": "SAVE20",
-  "notes": "Gift wrap please"
-}
+```bash
+npm test
 ```
 
 ---
 
-🏗️ Architecture Notes
+## Environment variables
 
-· Controllers – Request/response handling
-· Services – Business logic abstraction
-· Utils – Reusable helpers (email templates, wrappers)
-· Middlewares – Cross‑cutting concerns (auth, error handling, rate limiting, timeout)
-· Config – Third‑party integrations (Stripe, Cloudinary, email)
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `NODE_ENV` | Recommended | `development` or `production` |
+| `PORT` | Recommended | Documentation/default port; scripts use 8000 |
+| `BASE_URL` | Yes | Public app URL used in emails and Stripe redirects |
+| `MONGODB_URI` | Yes | MongoDB connection string |
+| `SALT` | Recommended | bcrypt salt rounds |
+| `API_RATE_LIMITER_TIME` | No | API rate-limit window in minutes |
+| `AUTH_RATE_LIMITER_TIME` | No | Auth rate-limit window in minutes |
+| `PUBLIC_RATE_LIMITER_TIME` | No | Public rate-limit window in minutes |
+| `TOKEN_EXPIRATION_DAY` | No | Verification/reset token lifetime in days |
+| `TOKEN_STRING_LENGTH` | No | Generated token length |
+| `MAX_IMAGE_LIMIT` | No | Maximum images per product (default 5) |
+| `MAX_IMAGE_SIZE` | No | Maximum image size in MB (default 5) |
+| `RECENT_DAY_AGE` | No | Dashboard “recent” window in days |
+| `POPULAR_PRODUCTS_SOLD` | No | Sales threshold for popular products |
+| `TOP_SELLING_PRODUCTS` | No | Number of top-selling products returned |
+| `TAX_PERCENT` | No | Tax percentage applied at checkout |
+| `STRIPE_SECRET_KEY` | Yes | Stripe secret key |
+| `STRIPE_WEBHOOK_SECRET` | Yes | Stripe webhook signing secret |
+| `CLOUDINARY_CLOUD_NAME` | Yes | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Yes | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Yes | Cloudinary API secret |
+| `CLOUDINARY_FOLDER_NAME` | No | Cloudinary upload folder |
+| `GOOGLE_CLIENT_ID` | Optional | Google OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | Optional | Google OAuth client secret |
+| `GOOGLE_CALLBACK_URL` | Optional | Google OAuth callback URL |
+| `SENDGRID_API_KEY` | Yes | SendGrid API key |
+| `NOREPLY_EMAIL` | Yes | Verified SendGrid sender address |
+| `YOUR_COMPANY_NAME` | No | Brand name in emails and footer |
+| `YOUR_COMPANY_ADDRESS` | No | Company address in email templates |
+| `DEFAULT_COUNTRY` | No | Default shipping country |
 
----
-
-🔒 Security Practices
-
-· All secrets kept in environment variables (.env)
-· Password hashing with bcrypt & salt rounds
-· Token expiration & rotation
-· Rate limiting on sensitive routes
-· Input validation & sanitization
-· Request timeout to prevent hanging operations
-
----
-
-📌 Future Improvements
-
-· Admin dashboard frontend (SPA)
-· Advanced reporting
-· Multi‑vendor marketplace support
-· Redis caching layer
-· Job queue (BullMQ) for async tasks
-
----
-
-## 💰 Licensing & Pricing
-
-This project is available in two tiers:
-
-### 🆓 Freemium (Community Edition)
-
-- Full backend source code
-- All features except: [list what you limit, e.g., admin dashboard, priority support, team collaboration]
-- MIT License for personal and evaluation use
-- Public GitHub repository
-
-### 💼 Premium (Production License)
-
-- Everything in Freemium, plus:
-  - Complete admin dashboard frontend (SPA)
-  - Stripe/email/webhook setup walkthrough video
-  - One‑year email support
-  - Commercial use allowed
-- [Buy now →](https://your-purchase-link.com)
-
-Already purchased? Check your email for the private repo invite.
-
-🤝 Contributing
-
-Contributions, issues, and feature requests are welcome. Feel free to fork and open a pull request.
+> Never commit `.env` or real credentials. `.env` is ignored by git.
 
 ---
 
-📄 License
+## API overview
 
-MIT License
+All API routes live under `/api`. The full OpenAPI document is available at:
 
+- **Human-readable reference:** `/docs`
+- **Raw JSON:** `/api/docs`
+- **Health check:** `/api/health`
+
+### Main groups
+
+| Group | Example routes |
+| --- | --- |
+| Auth | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/google`, `GET /api/auth/logout` |
+| Verification | `GET /api/verify/email/:token`, `POST /api/verify/resend-verification` |
+| Password | `POST /api/password/forgot-password`, `GET /api/password/reset/:token` |
+| Account | `GET/PATCH /api/account/profile`, `PATCH /api/account/change-password`, `DELETE /api/account/delete` |
+| Products | `GET /api/products`, `GET /api/products/cart`, `POST /api/products/add-to-cart/:id` |
+| Orders | `GET /api/products/order-history`, `GET /api/products/order-history/:id` |
+| Payment | `POST /api/payment/create-payment`, `POST /api/payment/webhook` |
+| Admin | `GET /api/admin/dashboard`, `GET /api/admin/products`, `GET /api/admin/orders`, `GET /api/admin/users`, `GET /api/admin/errors` |
+
+### Legacy Express-style URLs
+
+The following rewrites keep older clients working:
+
+| Legacy path | Next.js destination |
+| --- | --- |
+| `/health` | `/api/health` |
+| `/auth/*` | `/api/auth/*` |
+| `/password/*` | `/api/password/*` |
+| `/products/*` | `/api/products/*` |
+| `/account/*` | `/api/account/*` |
+| `/admin/*` | `/api/admin/*` |
+
+Filesystem pages win over rewrites, so `/account` and `/admin` still render the new UI. The password-reset email link points to `/password/reset/:token`, which is handled by a dedicated page that calls the API and shows the result.
+
+---
+
+## Authentication and sessions
+
+- A random opaque token is stored in the `nexus.sid` HTTP-only cookie.
+- The token maps to a `Session` document in MongoDB.
+- Sessions expire after 7 days through a Mongo TTL index.
+- The cart is stored on the session document, not in the browser.
+- `requireUser()`, `requireVerifiedUser()`, and `requireAdmin()` enforce access inside controllers.
+- Google OAuth uses a short-lived `nexus.oauth_state` cookie for CSRF protection.
+
+---
+
+## Stripe setup
+
+1. Add `STRIPE_SECRET_KEY` to `.env`.
+2. Create a webhook endpoint pointing to:
+   - Local: `http://localhost:8000/api/payment/webhook`
+   - Production: `https://your-domain.com/api/payment/webhook`
+3. Subscribe to:
+   - `checkout.session.completed`
+   - `payment_intent.payment_failed`
+   - `charge.refunded`
+4. Copy the signing secret into `STRIPE_WEBHOOK_SECRET`.
+5. For local testing, use the Stripe CLI:
+
+```bash
+stripe listen --forward-to localhost:8000/api/payment/webhook
 ```
 
-```
+The webhook route reads the raw request body before signature verification, which Stripe requires.
+
+---
+
+## Cloudinary setup
+
+Create a Cloudinary account and add the cloud name, API key, and API secret to `.env`. Product images are uploaded through the admin dashboard using `multipart/form-data`; the server validates file type and size before uploading.
+
+---
+
+## Google OAuth setup
+
+1. Create an OAuth client in the Google Cloud console.
+2. Add the authorized redirect URI:
+   - `http://localhost:8000/auth/google/callback`
+3. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_CALLBACK_URL`.
+
+The callback route exchanges the authorization code manually and fetches the Google profile.
+
+---
+
+## Email setup
+
+Transactional email is sent through SendGrid. Verify your sender address in SendGrid and set `NOREPLY_EMAIL` and `SENDGRID_API_KEY`. Email templates include verification, password reset approval, password change, account deletion, order confirmation, payment failure, and refund messages.
+
+---
+
+## Deployment notes
+
+- Set `BASE_URL` to the public HTTPS URL.
+- Use a production MongoDB cluster and a strong `SALT` value.
+- In production, the session cookie uses `secure` and `sameSite=none`.
+- The included rate limiter is in-memory and suitable for a single instance. For multi-instance or serverless deployments, put a shared limiter such as Redis/Upstash in front of the app.
+- Configure the Stripe webhook for the production URL.
+- Make sure the Cloudinary folder exists or allow Cloudinary to create it.
+- Run `npm run build` before `npm start`.
+
+---
+
+## Migration notes
+
+The migration from Express to Next.js changed the internal structure while preserving the public API surface:
+
+- Express routers/controllers became App Router route handlers and framework-agnostic controllers.
+- Passport and `express-session` were replaced with Mongo-backed opaque sessions.
+- `express-validator` was replaced with Zod schemas and a shared `validate()` helper.
+- Multer was replaced with Fetch `FormData` parsing and Cloudinary uploads.
+- `express-rate-limit` was replaced with an in-process limiter.
+- Swagger UI was replaced with an OpenAPI JSON endpoint and a custom `/docs` page.
+- The static product placeholder image moved to `public/images`.
+
+---
+
+## License
+
+MIT

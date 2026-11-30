@@ -1,9 +1,11 @@
-// Configure the SendGrid client used for outgoing transactional and marketing emails.
-const sgMail = require("@sendgrid/mail");
+import sgMail from "@sendgrid/mail";
 
 const { SENDGRID_API_KEY } = process.env;
 
-// The API key is required for all email requests.
-sgMail.setApiKey(SENDGRID_API_KEY);
+if (!SENDGRID_API_KEY) {
+  console.warn("SENDGRID_API_KEY is not set. Transactional email will fail.");
+}
 
-module.exports = sgMail;
+sgMail.setApiKey(SENDGRID_API_KEY || "");
+
+export default sgMail;
