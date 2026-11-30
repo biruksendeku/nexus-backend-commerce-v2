@@ -37,8 +37,6 @@ const quantitySchema = z.object({
 const idSchema = z.object({ id: mongoIdSchema });
 
 export async function products(request) {
-  await requireVerifiedUser();
-
   const query = validate(listQuerySchema, getSearchParams(request));
   const filter = buildFilter(query);
   const sort = buildSort(query.sort);

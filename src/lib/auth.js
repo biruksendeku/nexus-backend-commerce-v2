@@ -144,12 +144,7 @@ export async function startUserSession(response, userId) {
   const existing = await getSession();
 
   if (existing) {
-    existing.user = userId;
-    existing.cart = existing.cart || [];
-    existing.expiresAt = new Date(Date.now() + SESSION_TTL_MS);
-    await existing.save();
-    applySessionCookie(response, existing.token);
-    return existing;
+    await existing.deleteOne();
   }
 
   const { token } = await createSession(userId);

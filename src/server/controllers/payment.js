@@ -49,7 +49,7 @@ const createPaymentSchema = z.object({
 export async function createPayment(request) {
   const { user } = await requireVerifiedUser();
   const body = await readBody(request);
-  const { items, shippingAddress } = validate(createPaymentSchema, body);
+  const { items, shippingAddress, notes } = validate(createPaymentSchema, body);
 
   let subtotal = 0;
   const lineItems = [];
@@ -119,6 +119,7 @@ export async function createPayment(request) {
     tax,
     total,
     shippingAddress: shippingAddress || {},
+    notes,
     orderStatus: "pending",
     paymentStatus: "pending",
   });
@@ -136,6 +137,8 @@ export async function createPayment(request) {
     customer_email: user.email,
     success_url: `${appUrl}/payment/success?orderId=${order._id}`,
     cancel_url: `${appUrl}/payment/cancel?orderId=${order._id}`,
+  }, {
+    idempotencyKey: `nexus-order-${order._id}`,
   });
 
   order.stripeSessionId = session.id;

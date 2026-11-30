@@ -124,6 +124,7 @@ export async function handlePaymentFailed(paymentIntent) {
       paymentIntentId: paymentIntent.id,
       error: error.message,
     });
+    throw error;
   }
 }
 
@@ -147,10 +148,22 @@ export async function handleRefund(charge) {
       order.orderStatus = "cancelled";
       await order.save();
 
-      for (const item of order.items) {
-        await Product.findByIdAndUpdate(item.product, {
-          $inc: { quantity: item.quantity },
-        });
+      const isFullRefund =
+        typeof charge.amount === "number" &&
+        typeof charge.amount_refunded === "number"
+          ? charge.amount_refunded >= charge.amount
+          : true;
+
+      if (isFullRefund) {
+        for (const item of order.items) {
+          await Product.findByIdAndUpdate(item.product, {
+            $inc: {
+              quantity: item.quantity,
+              purchaseCount: -item.quantity,
+            },
+            $pull: { orderedBy: order.user._id },
+          });
+        }
       }
 
       await emailService.sendRefundEmail(order);
@@ -162,6 +175,7 @@ export async function handleRefund(charge) {
       chargeId: charge.id,
       error: error.message,
     });
+    throw error;
   }
 }
 

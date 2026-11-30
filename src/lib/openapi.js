@@ -274,7 +274,6 @@ export const openApiSpec = {
       get: {
         tags: ["Products"],
         summary: "List products",
-        security: [{ cookieAuth: [] }],
         parameters: pageParams,
         responses: { 200: jsonResponse("Products") },
       },

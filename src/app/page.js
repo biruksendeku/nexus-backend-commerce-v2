@@ -61,12 +61,6 @@ export default function HomePage() {
   useEffect(() => {
     if (loading) return;
 
-    if (!user) {
-      setProducts([]);
-      setPagination(null);
-      return;
-    }
-
     const controller = new AbortController();
 
     setLoadingProducts(true);
