@@ -11,6 +11,8 @@ import {
   CloseIcon,
   LogoutIcon,
   MenuIcon,
+  MoonIcon,
+  SunIcon,
 } from "./icons.jsx";
 
 export default function SiteHeader() {
@@ -19,10 +21,27 @@ export default function SiteHeader() {
   const { user, loading, cartCount, logout } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [theme, setTheme] = useState("light");
 
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const savedTheme = window.localStorage.getItem("nexus-theme");
+    const initialTheme = savedTheme === "dark" ? "dark" : "light";
+
+    document.documentElement.dataset.theme = initialTheme;
+    setTheme(initialTheme);
+  }, []);
+
+  function toggleTheme() {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+
+    document.documentElement.dataset.theme = nextTheme;
+    window.localStorage.setItem("nexus-theme", nextTheme);
+    setTheme(nextTheme);
+  }
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -100,6 +119,16 @@ export default function SiteHeader() {
         </nav>
 
         <div className="header-actions">
+          <button
+            type="button"
+            className="icon-button theme-toggle"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+          >
+            {theme === "dark" ? <SunIcon size={18} /> : <MoonIcon size={18} />}
+          </button>
+
           {!loading && user ? (
             <>
               <Link
